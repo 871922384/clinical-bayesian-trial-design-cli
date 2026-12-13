@@ -1,0 +1,9 @@
+{
+  "study": "SYN-PPOS-001",
+  "note": "Synthetic interim analysis for a single-arm Phase II trial",
+  "interim": {"responders": 9, "n": 22},
+  "planned_total": 45,
+  "p0": 0.30,
+  "gamma": 0.95,
+  "prior": "jeffreys"
+}

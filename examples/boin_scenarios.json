@@ -1,0 +1,9 @@
+{
+  "note": "Synthetic BOIN Phase I toxicity scenarios; rates are hypothetical",
+  "phi": 0.30,
+  "scenarios": [
+    {"id": "SYN-BOIN-01", "true_dlt_rates": [0.02, 0.05, 0.10, 0.20, 0.35]},
+    {"id": "SYN-BOIN-02", "true_dlt_rates": [0.05, 0.12, 0.25, 0.40, 0.55]},
+    {"id": "SYN-BOIN-03", "true_dlt_rates": [0.15, 0.30, 0.45, 0.60, 0.70]}
+  ]
+}

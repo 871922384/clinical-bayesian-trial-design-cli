@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "clinical-bayes-trial-cli"
+version = "1.0.0"
+description = "Zero-dependency Bayesian clinical trial design CLI: Beta-Binomial monitoring, PPoS, Simon two-stage designs, BOIN Phase I operating characteristics, assurance and deterministic SVG figures"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Jikeyan Research" }]
+keywords = [
+  "bayesian",
+  "clinical-trials",
+  "biostatistics",
+  "ppos",
+  "simon-two-stage",
+  "boin",
+  "assurance",
+  "dose-escalation",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Medical Science Apps.",
+  "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://jikeyan.cn/en/tools/"
+Documentation = "https://jikeyan.cn/en/tools/"
+Changelog = "https://github.com/871922384/clinical-bayesian-trial-design-cli/releases"
+Repository = "https://github.com/871922384/clinical-bayesian-trial-design-cli"
+
+[project.scripts]
+clinical-bayes-trial = "clinical_bayes_trial_cli.cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+clinical_bayes_trial_cli = ["py.typed"]

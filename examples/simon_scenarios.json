@@ -1,0 +1,8 @@
+{
+  "note": "Synthetic Simon two-stage design scenarios (no real trial data)",
+  "scenarios": [
+    {"id": "SYN-SIM-01", "p0": 0.05, "p1": 0.25, "alpha": 0.05, "beta": 0.10},
+    {"id": "SYN-SIM-02", "p0": 0.20, "p1": 0.40, "alpha": 0.05, "beta": 0.20},
+    {"id": "SYN-SIM-03", "p0": 0.35, "p1": 0.55, "alpha": 0.10, "beta": 0.20}
+  ]
+}

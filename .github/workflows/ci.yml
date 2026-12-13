@@ -1,0 +1,122 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install package
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .
+      - name: Run unittest suite
+        run: python -m unittest discover -s tests -v
+
+  gallery:
+    name: gallery determinism
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Rebuild gallery
+        run: bash scripts/build_gallery.sh
+      - name: Fail on any gallery drift
+        run: git diff --exit-code -- gallery
+      - name: Validate SVG XML
+        run: |
+          python - <<'PY'
+          import glob
+          import xml.etree.ElementTree as ET
+          files = sorted(glob.glob("gallery/*.svg"))
+          assert files, "no gallery files"
+          for path in files:
+              ET.parse(path)
+              print("ok", path)
+          PY
+
+  wheel:
+    name: wheel + fresh venv smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build wheel
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip wheel . --no-deps -w dist
+          ls -l dist
+      - name: Install into a fresh venv
+        run: |
+          python -m venv /tmp/smoke-venv
+          /tmp/smoke-venv/bin/pip install --upgrade pip
+          /tmp/smoke-venv/bin/pip install dist/*.whl
+          /tmp/smoke-venv/bin/clinical-bayes-trial --version | grep -q "1.0.0"
+          /tmp/smoke-venv/bin/clinical-bayes-trial beta-binomial -k 8 --n 20 --p0 0.3 --json > /tmp/beta.json
+          /tmp/smoke-venv/bin/python - <<'PY'
+          import json
+          payload = json.load(open("/tmp/beta.json"))
+          assert payload["posterior"] == {"alpha": 8.5, "beta": 12.5}, payload["posterior"]
+          assert abs(payload["mean"] - 0.40476190476190477) < 1e-12
+          print("wheel smoke ok")
+          PY
+          /tmp/smoke-venv/bin/clinical-bayes-trial simon-two-stage --p0 0.05 --p1 0.25 --alpha 0.05 --beta 0.1 --json > /tmp/simon.json
+          /tmp/smoke-venv/bin/python -c 'import json; d=json.load(open("/tmp/simon.json")); assert d["optimal"]["N"] == 30; assert d["minimax"]["N"] == 25; print("simon smoke ok")'
+          /tmp/smoke-venv/bin/clinical-bayes-trial assurances 2>/dev/null || true
+          /tmp/smoke-venv/bin/clinical-bayes-trial assurance --n-per-arm 30 --sigma 1 --effect 0.5 --tau0 0.2 --json > /tmp/assurance.json
+          /tmp/smoke-venv/bin/python -c 'import json; d=json.load(open("/tmp/assurance.json")); assert abs(d["assurance"] - 0.493631004796463) < 1e-9; print("assurance smoke ok")'
+
+  r-crosscheck:
+    name: R cross-check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: "4.6.1"
+          use-public-rspm: true
+      - name: Install jsonlite
+        run: Rscript -e 'install.packages("jsonlite", repos = "https://cloud.r-project.org")'
+      - name: Emit R reference values
+        run: Rscript examples/r_cross_check.R --emit tests/r_reference_bayes.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install package
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .
+      - name: Python versus R tolerances
+        run: python -m unittest tests.test_r_crosscheck -v
+      - name: Execute generated base-R scripts
+        run: |
+          set -euo pipefail
+          clinical-bayes-trial beta-binomial -k 8 --n 20 --p0 0.3 --r-code > /tmp/beta.R
+          clinical-bayes-trial ppos -k 8 --n 20 --total 40 --p0 0.3 --r-code > /tmp/ppos.R
+          clinical-bayes-trial simon-two-stage --p0 0.05 --p1 0.25 --alpha 0.05 --beta 0.1 --r-code > /tmp/simon.R
+          clinical-bayes-trial boin-phase1 --phi 0.3 --dlt 3 --dose-n 6 --r-code > /tmp/boin.R
+          clinical-bayes-trial assurance --n-per-arm 30 --sigma 1 --effect 0.5 --tau0 0.2 --r-code > /tmp/assurance.R
+          for script in beta ppos simon boin assurance; do
+            echo "== $script.R =="
+            Rscript "/tmp/$script.R"
+          done

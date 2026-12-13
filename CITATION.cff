@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this software in a publication, please cite it as below."
+type: software
+title: "clinical-bayes-trial: zero-dependency Bayesian clinical trial design CLI"
+version: "1.0.0"
+date-released: "2026-12-13"
+license: MIT
+authors:
+  - family-names: "Jikeyan Research"
+    name: "Jikeyan Research"
+repository-code: "https://github.com/871922384/clinical-bayesian-trial-design-cli"
+url: "https://jikeyan.cn/en/tools/"
+abstract: >-
+  Exact Beta-Binomial posterior monitoring, predictive probability of success,
+  Simon two-stage Phase II designs, BOIN Phase I dose-escalation operating
+  characteristics, O'Hagan Bayesian assurance and deterministic SVG figures,
+  implemented with the Python standard library only.
+keywords:
+  - bayesian
+  - clinical-trials
+  - biostatistics
+  - dose-escalation
+  - ppos
+  - simon-two-stage
+  - boin

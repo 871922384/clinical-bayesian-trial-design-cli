@@ -1,0 +1,9 @@
+{
+  "study": "SYN-BB-001",
+  "note": "100% synthetic cohort data for demonstration only",
+  "arms": [
+    {"arm": "SYN-ARM-01", "responders": 8, "n": 20, "p0": 0.30},
+    {"arm": "SYN-ARM-02", "responders": 14, "n": 32, "p0": 0.30},
+    {"arm": "SYN-ARM-03", "responders": 3, "n": 18, "p0": 0.30}
+  ]
+}
