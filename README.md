@@ -21,7 +21,7 @@ approximations and no third-party runtime packages.
 ## Installation
 
 ```bash
-python -m pip install clinical-bayes-trial-cli
+python -m pip install "git+https://github.com/871922384/clinical-bayesian-trial-design-cli.git"
 ```
 
 or from a source checkout:

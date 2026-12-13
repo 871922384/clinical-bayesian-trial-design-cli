@@ -6,8 +6,7 @@ version: "1.0.0"
 date-released: "2026-12-13"
 license: MIT
 authors:
-  - family-names: "Jikeyan Research"
-    name: "Jikeyan Research"
+  - name: "Jikeyan Research"
 repository-code: "https://github.com/871922384/clinical-bayesian-trial-design-cli"
 url: "https://jikeyan.cn/en/tools/"
 abstract: >-
